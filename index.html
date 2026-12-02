@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PriorityFlow | Heap-Based To-Do List</title>
+<style>
+:root{--bg:#0b1020;--panel:#141c31;--panel2:#1a2540;--text:#edf2ff;--muted:#9aa8c7;--accent:#8b5cf6;--line:#293653;--green:#34d399;--red:#fb7185}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#25204b 0,transparent 32%),var(--bg);color:var(--text);font:15px/1.5 Arial,sans-serif}
+header{padding:28px max(5%,calc((100% - 1100px)/2));border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{font-size:24px;font-weight:800;letter-spacing:.3px}.brand span{color:#b69cff}header small{color:var(--muted)}
+main{max-width:1100px;margin:28px auto;padding:0 20px}.intro{margin-bottom:24px}.intro h1{font-size:clamp(25px,4vw,36px);margin:0 0 6px}.intro p{color:var(--muted);margin:0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:22px 0}.stat,.panel{background:linear-gradient(145deg,var(--panel),#11182a);border:1px solid var(--line);border-radius:16px;padding:18px}.stat strong{display:block;font-size:28px}.stat span,.muted{color:var(--muted)}
+.layout{display:grid;grid-template-columns: minmax(0,1.15fr) minmax(280px,.85fr);gap:16px}.panel h2{font-size:18px;margin:0 0 16px}
+form{display:grid;grid-template-columns:1fr 110px auto;gap:9px}input,button{font:inherit;border-radius:9px;padding:11px 12px}input{min-width:0;background:#0c1426;color:var(--text);border:1px solid var(--line)}button{border:0;background:var(--accent);color:white;font-weight:700;cursor:pointer}button:hover{filter:brightness(1.12)}button.secondary{background:#263451}button.danger{background:#9f3450;padding:7px 10px}
+.task{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.task:last-child{border:0}.task-name{font-weight:700;overflow-wrap:anywhere}.meta{font-size:12px;color:var(--muted)}.priority{display:inline-block;background:#34275c;color:#d8c8ff;padding:3px 8px;border-radius:20px;font-size:12px;margin-left:7px}
+.heap{display:flex;flex-wrap:wrap;gap:8px}.node{background:#39276b;border:1px solid #8b5cf6;border-radius:10px;padding:9px 13px;font-weight:800}.root{background:#6d42c5}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.empty{color:var(--muted);padding:15px 0}.foot{color:var(--muted);text-align:center;padding:25px;font-size:12px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.stats{gap:8px}.stat{padding:13px}.stat strong{font-size:23px}form{grid-template-columns:1fr 90px}form button{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header><div><div class="brand">Priority<span>Flow</span></div><small>DSA Mini Project · Binary Max Heap</small></div><small>Priority Queue To-Do List</small></header>
+<main>
+<section class="intro"><h1>Focus on what matters most.</h1><p>Add tasks, assign priority, and always bring the most urgent task to the top.</p></section>
+<section class="stats">
+ <div class="stat"><strong id="total">0</strong><span>Pending tasks</span></div>
+ <div class="stat"><strong id="done">0</strong><span>Completed tasks</span></div>
+ <div class="stat"><strong id="top">—</strong><span>Highest priority</span></div>
+</section>
+<div class="layout">
+ <section class="panel">
+  <h2>Add a task</h2>
+  <form id="taskForm"><input id="taskName" maxlength="90" placeholder="e.g. Complete DSA assignment" required><input id="priority" type="number" min="1" max="10" value="5" aria-label="Priority"><button type="submit">Add task</button></form>
+  <p class="muted">Priority: 1 = lowest · 10 = highest</p>
+  <h2 style="margin-top:25px">Pending tasks</h2>
+  <div id="tasks" class="empty">No tasks yet. Add your first task.</div>
+  <div class="actions"><button id="execute">Execute highest priority</button><button class="secondary" id="reset">Reset demo</button></div>
+ </section>
+ <section class="panel">
+  <h2>Binary Max Heap</h2>
+  <p class="muted">This demo maintains a max heap: every parent has priority greater than or equal to its children.</p>
+  <div id="heap" class="heap"><span class="empty">Heap is empty.</span></div>
+  <h2 style="margin-top:25px">Completed tasks</h2>
+  <div id="completed" class="empty">No completed tasks yet.</div>
+ </section>
+</div>
+<section class="panel" style="margin-top:16px">
+ <h2>DSA operations</h2>
+ <div class="muted">Insert: O(log n) · Peek maximum: O(1) · Extract maximum: O(log n) · Build heap: O(n)</div>
+ <p class="muted">This page is an interactive educational demonstration. The separate <b>main.c</b> file contains the C implementation used for the console version of the project.</p>
+</section>
+</main>
+<div class="foot">PriorityFlow · To-Do List Using Priority Queue (Binary Max Heap)</div>
+<script>
+let heap=[], completed=[], nextId=1;
+const $=id=>document.getElementById(id);
+function swap(i,j){[heap[i],heap[j]]=[heap[j],heap[i]]}
+function up(i){while(i>0){let p=Math.floor((i-1)/2);if(heap[p].priority>=heap[i].priority)break;swap(i,p);i=p}}
+function down(i){while(true){let l=2*i+1,r=2*i+2,m=i;if(l<heap.length&&heap[l].priority>heap[m].priority)m=l;if(r<heap.length&&heap[r].priority>heap[m].priority)m=r;if(m===i)break;swap(i,m);i=m}}
+function add(name,priority){let t={id:nextId++,name,priority};heap.push(t);up(heap.length-1);render()}
+function extract(){if(!heap.length)return null;let t=heap[0],last=heap.pop();if(heap.length){heap[0]=last;down(0)}return t}
+function render(){
+ $('total').textContent=heap.length;$('done').textContent=completed.length;$('top').textContent=heap.length?heap[0].priority+'/10':'—';
+ $('tasks').innerHTML=heap.length?heap.map(t=>`<div class="task"><div><div class="task-name">${escapeHTML(t.name)} <span class="priority">${t.priority}/10</span></div><div class="meta">Task #${t.id}</div></div><button class="danger" data-delete="${t.id}">Delete</button></div>`).join(''):'<div class="empty">No pending tasks. Add your first task.</div>';
+ $('heap').innerHTML=heap.length?heap.map((t,i)=>`<div class="node ${i===0?'root':''}" title="Task: ${escapeHTML(t.name)}">${t.priority} <small>#${t.id}</small></div>`).join(''):'<span class="empty">Heap is empty.</span>';
+ $('completed').innerHTML=completed.length?completed.map(t=>`<div class="task"><div><div class="task-name">${escapeHTML(t.name)}</div><div class="meta">Priority ${t.priority}/10 · Task #${t.id}</div></div><span>✓</span></div>`).join(''):'<div class="empty">No completed tasks yet.</div>';
+}
+function escapeHTML(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('taskForm').addEventListener('submit',e=>{e.preventDefault();let name=$('taskName').value.trim(),p=Number($('priority').value);if(!name||!Number.isInteger(p)||p<1||p>10){alert('Enter a task and a priority from 1 to 10.');return}add(name,p);$('taskName').value='';$('priority').value=5});
+$('execute').addEventListener('click',()=>{let t=extract();if(!t){alert('There are no pending tasks.');return}completed.push(t);render();alert('Selected next: '+t.name+' (priority '+t.priority+')')});
+$('tasks').addEventListener('click',e=>{let id=Number(e.target.dataset.delete);if(!id)return;let i=heap.findIndex(t=>t.id===id);if(i<0)return;heap[i]=heap[heap.length-1];heap.pop();if(i<heap.length){let p=Math.floor((i-1)/2);if(i>0&&heap[i].priority>heap[p].priority)up(i);else down(i)}render()});
+$('reset').addEventListener('click',()=>{if(!confirm('Clear all demo tasks?'))return;heap=[];completed=[];nextId=1;render()});
+add('Complete DSA assignment',9);add('Prepare for Mathematics',7);add('Practice coding problems',5);add('Read a chapter',2);
+</script>
+</body>
+</html>

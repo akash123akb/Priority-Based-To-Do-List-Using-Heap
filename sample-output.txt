@@ -1,0 +1,54 @@
+PriorityFlow - To-Do List Using a Binary Max Heap
+Priority range: 1 (lowest) to 10 (highest)
+
+========== PRIORITYFLOW ==========
+1. Add a new task
+2. Display pending tasks
+3. Execute highest-priority task
+4. Update task priority
+5. Delete a pending task
+6. Display heap structure
+7. Display completed tasks
+8. Exit
+Enter your choice (1-8): 1
+
+Enter task description: Complete DSA assignment
+Enter priority (1-10): 9
+
+Task added successfully. Task ID: 1
+
+Enter your choice (1-8): 1
+
+Enter task description: Prepare for Mathematics
+Enter priority (1-10): 7
+
+Task added successfully. Task ID: 2
+
+Enter your choice (1-8): 1
+
+Enter task description: Practice coding problems
+Enter priority (1-10): 5
+
+Task added successfully. Task ID: 3
+
+Enter your choice (1-8): 6
+
+Heap array (priority values):
+9 7 5
+
+Tree levels (top to bottom):
+9
+7 5
+The root (first value) is always the maximum priority.
+
+Enter your choice (1-8): 3
+
+Next task selected:
+ID       : 1
+Task     : Complete DSA assignment
+Priority : 9
+Task moved to completed list.
+
+Enter your choice (1-8): 8
+
+Thank you for using PriorityFlow!
